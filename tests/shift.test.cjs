@@ -151,7 +151,7 @@ test("bad saves and out-of-range instrument states cannot bypass the investigati
   }
   for (const patch of [
     { phase: "unexpected" }, { dial: 1439 }, { minute: 14 }, { camera: 0 },
-    { frame: false, voice: true }, { pattern: "1" }, { collection: ["<b>"] },
+    { frame: false, voice: true }, { pattern: "1" }, { pattern: "....." }, { collection: ["<b>"] },
     { stop: true, pattern: "----" }, { phase: "ending", ending: "home" },
     { linked: true, read: false }, { linked: false, pattern: "." },
     { version: 99 }, { read: "true" },

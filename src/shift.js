@@ -32,6 +32,10 @@ const Shift = (() => {
     return s.read && s.frame && s.voice;
   }
 
+  function isWitnessFrame(s) {
+    return s.camera === 2 && s.minute === 7;
+  }
+
   function rotateDial(position, previous, current) {
     const degrees = ((current - previous + 540) % 360) - 180;
     return Math.min(1560, Math.max(1440, position + degrees / 2.5));
@@ -61,7 +65,7 @@ const Shift = (() => {
       case "seek":
         return inRange(action.minute, 0, 13) ? { ...s, minute: action.minute } : s;
       case "freeze":
-        return s.camera === 2 && s.minute === 7 ? { ...s, frame: true } : s;
+        return isWitnessFrame(s) ? { ...s, frame: true } : s;
       case "tune":
         return inRange(action.dial, 1440, 1560) ? { ...s, dial: action.dial } : s;
       case "receive":
@@ -86,7 +90,7 @@ const Shift = (() => {
     if (s.stop) return s;
     switch (type) {
       case "tap":
-        if (s.pattern.length === 4 || ![".", "-"].includes(action.value)) return s;
+        if (s.pattern.length === signal.length || ![".", "-"].includes(action.value)) return s;
         return { ...s, pattern: s.pattern + action.value };
       case "undo":
         return { ...s, pattern: s.pattern.slice(0, -1) };
@@ -114,7 +118,7 @@ const Shift = (() => {
       !inRange(s.camera, 1, 2) ||
       !inRange(s.dial, 1440, 1560) ||
       !inRange(s.minute, 0, 13) ||
-      typeof s.pattern !== "string" || !/^[.-]{0,4}$/.test(s.pattern) ||
+      typeof s.pattern !== "string" || s.pattern.length > signal.length || /[^.-]/.test(s.pattern) ||
       ![s.read, s.frame, s.voice, s.stop, s.linked, s.memory].every((v) => typeof v === "boolean") ||
       !Array.isArray(s.collection) || !s.collection.every((id) => endings.includes(id)) ||
       !inRange(s.album, 0, 4) || (s.album > 0 && !s.collection.includes("home")) ||
@@ -132,7 +136,7 @@ const Shift = (() => {
     return Object.fromEntries(Object.keys(fresh()).map((key) => [key, s[key]]));
   }
 
-  return { familyFrequency, frequency, fresh, ready, restore, rotateDial, signal, step };
+  return { familyFrequency, frequency, fresh, isWitnessFrame, ready, restore, rotateDial, signal, step };
 })();
 
 if (typeof module !== "undefined") module.exports = Shift;

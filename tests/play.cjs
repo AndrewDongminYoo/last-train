@@ -64,6 +64,11 @@ function checkPlaythrough(denyStorage) {
     desk("console");
     see("#panel", /진로 설정 잠김/);
     key("Escape");
+    assert.equal(evaluate('document.activeElement.matches("#game .console")'), "true");
+    desk("hint");
+    panel("more");
+    see(".answer", /수해 기록/);
+    key("Escape");
     desk("book");
     panel("page-1");
     panel("camera");
@@ -73,7 +78,14 @@ function checkPlaythrough(denyStorage) {
     key("ArrowLeft", 6);
     panel("freeze");
     see("#description", /채널 04/);
-    panel("radio");
+    const switchedDuringPlayback = evaluate(`(() => {
+      const play = document.querySelector('[data-act="play-tape"]');
+      play.click();
+      const playing = play.textContent.includes("일시 정지");
+      document.querySelector('#panel [data-act="radio"]').click();
+      return playing;
+    })()`);
+    assert.equal(switchedDuringPlayback, "true");
     assert.doesNotMatch(browser("snapshot", "-i"), /선로반 열기/);
     browser("focus", "#dial");
     key("PageUp", 4);
@@ -81,6 +93,11 @@ function checkPlaythrough(denyStorage) {
     see("#frequency", /152.5/);
     panel("receive");
     see("#reception", /서정호/);
+    // Allow a full tape tick to expose an interval left running behind the radio.
+    browser("wait", "1050");
+    panel("camera");
+    see("#position", /00:07/);
+    panel("radio");
     panel("console");
     choose(0, 1985);
     choose(1, 1998);
