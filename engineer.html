@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1519" />
+    <meta name="color-scheme" content="dark" />
+    <title>기관사의 밤 · 막차는 두 번 온다</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/game.css" />
+    <link rel="stylesheet" href="src/engineer.css" />
+    <script defer src="src/engine.js"></script>
+    <script defer src="src/sound.js"></script>
+    <script defer src="src/track-view.js"></script>
+    <script defer src="src/engineer.js"></script>
+  </head>
+  <body>
+    <div id="cab" aria-hidden="true"></div>
+    <header class="cab-bar">
+      <a href="index.html">← 본편</a>
+      <span>제713열차 <time id="time"></time></span>
+      <button id="motion"></button>
+      <button id="audio"></button>
+    </header>
+    <aside id="unsaved" hidden>저장할 수 없습니다. 이 창에서만 진행됩니다.</aside>
+    <main id="episode" tabindex="-1"></main>
+    <audio id="rail" preload="metadata" src="assets/cab/rail.mp3" loop></audio>
+    <noscript>운전대를 사용하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  </body>
+</html>
