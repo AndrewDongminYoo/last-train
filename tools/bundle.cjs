@@ -63,7 +63,7 @@ ${main.code}
   assert.doesNotMatch(portable, /(?:src|href)="(?!#|data:)|url\("\.\.\//);
   for (const type of ["image/png", "audio/mpeg"]) {
     const count = portable.split(`data:${type};base64,`).length - 1;
-    assert.equal(count, type === "image/png" ? 7 : 8, "Check embedded media");
+    assert.equal(count, type === "image/png" ? 7 : Object.keys(audio).length + 1, "Check embedded media");
   }
   return portable;
 }

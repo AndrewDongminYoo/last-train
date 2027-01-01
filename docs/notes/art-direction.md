@@ -80,14 +80,15 @@ BOTTOM RIGHT: Years later, a very warm radiant sunlit Korean home kitchen in lat
 The room loop, passing train and original piano score were made with Sound.
 The rain loop overlaps the beginning and end for two seconds.
 The pass combines an approach with its reversed tail and the score fades over its last six seconds.
-Synthetic Korean lines were rendered locally with the macOS Yuna and Grandpa voices.
-They use band-limiting, short reflections and low-level radio noise.
+The radio lines have no recordings in this repository and appear as text with a burst of static.
+To add a recording, save it as `assets/audio/<id>.mp3` and add the id to `recordedVoices` in `src/sound.js`.
 Short mechanical clicks, static and reply key pulses use Web Audio.
 The driver episode plays `assets/cab/rail.mp3` at a rate and volume set by the simulated speed.
 The static game requires none of the production tools.
 
 ## Trailer
 
-The trailer combines ten local gameplay recordings with the radio dialogue, score, rain, passing train and wheel sounds from the game.
+The trailer is not part of this repository.
+It combines ten local gameplay recordings with the radio dialogue, score, rain, passing train and wheel sounds from the game.
 The MP4 includes a selectable Korean subtitle track.
 The game itself does not load the trailer.

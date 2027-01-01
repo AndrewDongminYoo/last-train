@@ -1,8 +1,11 @@
 "use strict";
 
-function createCabinSound(host, audio = {}) {
+// Radio lines are text only. To add a recording, save assets/audio/<id>.mp3 and list its id here.
+const recordedVoices = [];
+
+function createCabinSound(host, audio = {}, voices = recordedVoices) {
   const tracks = {};
-  for (const name of ["dawn", "memory", "midnight", "passing", "rain", "rescue", "return"]) {
+  for (const name of ["dawn", "passing", "rain", ...voices]) {
     const clip = new host.Audio(audio[name] ?? "assets/audio/" + name + ".mp3");
     clip.preload = "metadata";
     tracks[name] = clip;
@@ -77,8 +80,9 @@ function createCabinSound(host, audio = {}) {
     sync();
   }
   function say(id) {
-    if (!enabled || hidden || !["memory", "midnight", "return", "rescue"].includes(id)) return;
+    if (!enabled || hidden) return;
     stopVoice();
+    if (!voices.includes(id)) return hiss(1700, 0.078, 0.5);
     hiss(1700, 0.078, 0.12);
     const clip = tracks[id];
     voice = clip;

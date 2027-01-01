@@ -1,8 +1,9 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const createCabinSound = require("../src/sound.js");
+const voices = ["memory", "midnight", "rescue", "return"];
 
-function mock(fail = false) {
+function mock(fail = false, recorded = voices) {
   const sounds = {};
   class Clip {
     constructor(src) {
@@ -18,7 +19,7 @@ function mock(fail = false) {
     }
     pause() { this.paused = true; }
   }
-  return { audio: createCabinSound({ Audio: Clip }), sounds };
+  return { audio: createCabinSound({ Audio: Clip }, {}, recorded), sounds };
 }
 
 test("sound requires a gesture and a running shift", () => {
@@ -48,6 +49,17 @@ test("one voice plays at a time and the background recovers on stop", () => {
   assert.equal(sounds.memory.paused, false);
   sounds.memory.onended();
   assert.equal(sounds.rain.volume, full);
+});
+
+test("a line without a recording leaves the background playing", () => {
+  const { audio, sounds } = mock(false, []);
+  audio.activate(true);
+  audio.scene("midnight");
+  const full = sounds.rain.volume;
+  audio.say("midnight");
+  assert.deepEqual(Object.keys(sounds).sort(), ["dawn", "passing", "rain"]);
+  assert.equal(sounds.rain.volume, full);
+  assert.ok(!sounds.rain.paused);
 });
 
 test("losing visibility pauses, muting cancels and rewind stops the score", () => {
