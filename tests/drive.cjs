@@ -90,7 +90,11 @@ function drive(mobile) {
     see(".line", mobile ? /강변 개통/ : /산길 개통/);
     fits();
     click("drive");
-    if (!mobile) browser("reload");
+    if (!mobile) {
+      click("pause");
+      browser("reload");
+      see("#instruction", /일시 정지/);
+    }
     see("#velocity", /^0.0$/);
     checkBackdrop(".drive");
     checkBackdrop(".glass");
@@ -98,13 +102,25 @@ function drive(mobile) {
     browser("wait", "--fn", "Number(document.querySelector('#velocity').textContent) > 3");
     if (!mobile) {
       assert.equal(evaluate('document.querySelector("#rail").currentTime > 0 && !document.querySelector("#rail").paused'), "true");
+      click("routes");
+      browser("press", "1");
+      see(".line", /산길 개통/);
+      assert.equal(evaluate('document.querySelector("#rail").paused'), "true");
+      click("drive");
+      see("#velocity", /^0\.0$/);
+      click("power");
+      browser("wait", "--fn", "Number(document.querySelector('#velocity').textContent) > 3");
     }
     browser("press", "Escape");
     see("#instruction", /일시 정지/);
+    assert.equal(evaluate('document.querySelector("#rail").paused'), "true");
     const distance = browser("get", "text", "#distance");
+    const velocity = browser("get", "text", "#velocity");
     if (!mobile) {
       browser("reload");
       see("#instruction", /일시 정지/);
+      assert.equal(browser("get", "attr", "[data-do=power]", "aria-pressed"), "true");
+      assert.equal(browser("get", "text", "#velocity"), velocity);
     }
     browser("wait", "200");
     assert.equal(browser("get", "text", "#distance"), distance);

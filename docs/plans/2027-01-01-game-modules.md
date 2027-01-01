@@ -26,26 +26,26 @@ Use the existing HTML script order for the portable build.
 
 ### Task 1: Share storage and preferences
 
-- [ ] Reproduce lost progress and preferences in `tests/resume.test.cjs` with two sessions over one store.
-- [ ] Load `src/storage.js` from both HTML files and use it in `src/game.js` and `src/engineer.js`.
+- [x] Reproduce lost progress and preferences in `tests/resume.test.cjs` with two sessions over one store.
+- [x] Load `src/storage.js` from both HTML files and use it in `src/game.js` and `src/engineer.js`.
   Read the latest checkpoint on resume and merge only the setting being changed.
   Keep validation and achievement merging specific to each episode.
-- [ ] Run `node --test tests/*.test.cjs` and check both denied storage and a failed write.
+- [x] Run `node --test tests/*.test.cjs` and check both denied storage and a failed write.
 
 ### Task 2: Separate desk instruments and story
 
-- [ ] Test that objectives, clues and recommended devices agree when evidence is collected out of order.
-- [ ] Move the narrative and shared markup to `src/story.js` and `src/desk-ui.js`.
+- [x] Test that objectives, clues and recommended devices agree when evidence is collected out of order.
+- [x] Move the narrative and shared markup to `src/story.js` and `src/desk-ui.js`.
   Give the log and receivers, signal console and photo archive their own scripts.
   Keep dialog navigation and event delegation in `src/game.js`.
-- [ ] Run `node tests/play.cjs` and verify three endings, the album, focus and tape cancellation.
+- [x] Run `node tests/play.cjs` and verify three endings, the album, focus and tape cancellation.
 
 ### Task 3: Isolate driving
 
-- [ ] Cover pause, checkpoint recovery and leaving the cab in `tests/drive.cjs`.
-- [ ] Move the driving controls, animation, rail audio and stop result into `src/drive.js`.
+- [x] Cover pause, checkpoint recovery and leaving the cab in `tests/drive.cjs`.
+- [x] Move the driving controls, animation, rail audio and stop result into `src/drive.js`.
   Keep route puzzles and episode navigation in `src/engineer.js` and physics in `src/engine.js`.
-- [ ] Run `node tests/drive.cjs` and verify both routes and the overrun retry.
+- [x] Run `node tests/drive.cjs` and verify both routes and the overrun retry.
 
 ## Release check
 
