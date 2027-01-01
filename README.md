@@ -6,8 +6,10 @@ The same driver gives two contradictory orders.
 
 ## Play
 
-Open `dist/막차는 두 번 온다.html` directly in Chrome for the self-contained edition.
-To run the source edition, open `index.html` and keep `engineer.html`, `assets` and `src` next to it.
+Play in the browser at <https://andrewdongminyoo.github.io/last-train/>.
+
+To play offline, open `index.html` directly in Chrome and keep `engineer.html`, `assets` and `src` next to it.
+For a single self-contained file, [build a portable copy](#build-a-portable-copy) and open `dist/막차는 두 번 온다.html`.
 No account, server, install or network connection is needed.
 
 Inspect the desk, compare the records and choose a route.
@@ -70,3 +72,8 @@ The driving tests use real elapsed time for the manual stop, overrun and retry.
 The verification path contains story spoilers.
 
 See the [design](docs/specs/1998-night-shift.md) and [art and audio notes](docs/notes/art-direction.md) for production details.
+
+## License
+
+Copyright (c) 2027 Dongmin Yu. All rights reserved.
+The source is public for reference only; see [LICENSE](LICENSE).
