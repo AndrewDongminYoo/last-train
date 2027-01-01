@@ -6,7 +6,6 @@
   const modal = $("#panel");
   const toolbar = $("#toolbar");
   const saveKey = "yeonmu.shift.v1";
-  const settingsKey = "yeonmu.preferences.v1";
   const paths = {
     arrow: "M3 12h17m-6-6 6 6-6 6",
     back: "M21 12H4m6-6-6 6 6 6",
@@ -80,51 +79,32 @@
     },
   };
 
-  let storageOK = true;
-  function load(key) {
-    try { return localStorage.getItem(key); }
-    catch { storageOK = false; return null; }
-  }
-  function save(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); }
-    catch {
-      if (storageOK) toast("이 창에서는 저장할 수 없습니다. 창을 닫으면 진행 상황이 사라집니다.");
-      storageOK = false;
-    }
-  }
-  const stored = load(saveKey);
-  let state = Shift.restore(stored);
-  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const preferences = {};
-  try {
-    const settings = JSON.parse(load(settingsKey));
-    for (const key of ["motion", "sound"]) {
-      if (typeof settings?.[key] === "boolean") preferences[key] = settings[key];
-    }
-  } catch { /* Keep defaults for invalid preferences. */ }
-  const prefs = { motion: !systemMotion.matches, sound: true, ...preferences };
+  let noticeTimer;
+  const storage = createGameStorage((available) => {
+    if (!available) toast("이 창에서는 저장할 수 없습니다. 창을 닫으면 진행 상황이 사라집니다.");
+  });
+  const prefs = storage.prefs;
+  const state = Shift.restore(storage.read(saveKey));
   let atTitle = true;
   let panel = "";
   let bookPage = 0;
   let hint = 0;
   let chosen = "main";
-  let noticeTimer;
   let signalTimer;
   let returnTo;
   const sound = window.CabinSound;
-  const apply = (type, payload = {}) => {
-    state = Shift.step(state, { type, ...payload });
-    if (storageOK) {
-      const latest = Shift.restore(load(saveKey));
-      state = {
-        ...state,
-        album: Math.max(latest.album, state.album),
-        collection: [...new Set([...latest.collection, ...state.collection])],
-        memory: latest.memory || state.memory,
-      };
+  function apply(type, payload = {}) {
+    const saved = Shift.restore(storage.read(saveKey));
+    if (type === "start") {
+      if (storage.canResume(saveKey) && saved.phase !== "title") Object.assign(state, saved);
+      if (state.phase !== "title") return;
     }
-    save(saveKey, state);
-  };
+    Object.assign(state, Shift.step(state, { type, ...payload }));
+    state.album = Math.max(saved.album, state.album);
+    state.collection = [...new Set([...saved.collection, ...state.collection])];
+    state.memory ||= saved.memory;
+    storage.write(saveKey, state);
+  }
   function toast(message) {
     clearTimeout(noticeTimer);
     $("#notice").textContent = message;
@@ -152,7 +132,7 @@
       <div class="title-bottom">
       ${button("guide", icon("book") + "이용 안내", "quiet")}
       ${state.collection.length ? button("collection", icon("film") + "결말 기록 " + state.collection.length + " / 3", "quiet") : ""}
-      <span class="save-status">${storageOK ? "" : "저장 불가 · 이 창에서만 진행됩니다"}</span>
+      <span class="save-status">${storage.available ? "" : "저장 불가 · 이 창에서만 진행됩니다"}</span>
       </div>`;
   }
   function introScreen() {
@@ -197,7 +177,7 @@
         button(id, `<span class="device-label">${icon(pic)}${name}${done ? icon("check", 16) : ""}</span><i></i>`,
           `device ${id} ${next === num ? "recommended" : ""}`, `aria-label="${name}${done ? " 확인함" : ""}"`)).join("")}
       </div>
-      ${!storageOK ? '<div class="unsaved">이 창에서만 진행됩니다</div>' : ""}`;
+      ${!storage.available ? '<div class="unsaved">이 창에서만 진행됩니다</div>' : ""}`;
   }
   function epilogue(id, archive = false) {
     const entry = outcomes[id];
@@ -593,7 +573,7 @@
       <p>결말은 세 가지입니다. 마지막 선택 직전으로 돌아가서 다른 진로도 시험할 수 있습니다.</p>
       <p>첫 결말을 보면 외전 ‘기관사의 밤’이 열립니다. 1985년의 713호를 직접 운전할 수 있습니다.</p>
       <div class="key-guide"><span><kbd>Tab</kbd> 이동</span><span><kbd>Enter</kbd> 선택</span><span><kbd>←</kbd> <kbd>→</kbd> 조절</span><span><kbd>Esc</kbd> 닫기</span></div>
-      <p class="muted">${storageOK ? "진행 상황은 이 브라우저에 자동 저장됩니다." : "저장소를 사용할 수 없어 현재 창에서만 진행됩니다."}</p></div>`;
+      <p class="muted">${storage.available ? "진행 상황은 이 브라우저에 자동 저장됩니다." : "저장소를 사용할 수 없어 현재 창에서만 진행됩니다."}</p></div>`;
   }
   function settings() {
     const toggle = (id, label) => button(id, label + `<span>${prefs[id] ? "켬" : "끔"}</span>`,
@@ -603,7 +583,7 @@
       ${button("guide", "이용 안내" + icon("arrow"), "setting")}
       ${!atTitle ? button("title", "첫 화면으로" + icon("arrow"), "setting") : ""}
       ${state.phase !== "title" ? button("reset", "처음부터 다시 시작" + icon("replay"), "setting") : ""}
-      <p class="muted">${storageOK ? "진행 상황은 자동으로 저장됩니다." : "이 창을 닫으면 진행 상황이 사라집니다."}</p></div>`;
+      <p class="muted">${storage.available ? "진행 상황은 자동으로 저장됩니다." : "이 창을 닫으면 진행 상황이 사라집니다."}</p></div>`;
   }
   function resetPanel() {
     return head("새 근무", "처음부터 다시 시작", "replay") +
@@ -787,9 +767,7 @@
       case "close": return close();
       case "sound":
       case "motion":
-        prefs[action] = !prefs[action];
-        preferences[action] = prefs[action];
-        save(settingsKey, preferences);
+        storage.toggle(action);
         tools();
         sound?.activate(prefs.sound);
         if (panel === "settings") show("settings", action);
@@ -912,9 +890,7 @@
     if (!modal.classList.contains("pull")) close();
   });
   document.addEventListener("fullscreenchange", tools);
-  systemMotion.addEventListener("change", () => {
-    if (preferences.motion !== undefined) return;
-    prefs.motion = !systemMotion.matches;
+  storage.onMotionChange(() => {
     document.body.classList.toggle("still", !prefs.motion);
     if (panel === "settings") show("settings", "motion");
   });

@@ -8,31 +8,14 @@
   if (window.bundledAudio) rail.load();
   const sound = window.CabinSound;
   const key = "yeonmu.engineer.v1";
-  const settingsKey = "yeonmu.preferences.v1";
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const moving = () => options.motion ?? !motion.matches;
-  const audible = () => options.sound ?? true;
+  const storage = createGameStorage((available) => { $("#unsaved").hidden = available; });
+  const prefs = storage.prefs;
   const btn = (act, text, cls = "soft", props = "") =>
     `<button type="button" data-do="${act}" class="${cls}" ${props}>${text}</button>`;
   const records = () => Object.entries(Rail.routes).map(([id, info]) =>
     `<span>${info.label}　${state.best[id] === null ? "미운행" : state.best[id].toFixed(2) + " m"}</span>`).join("");
   const times = { arrival: "07", boarding: "07", drive: "11", letter: "13", radio: "13", relay: "09" };
-  function read(name) {
-    try { return localStorage.getItem(name); }
-    catch { $("#unsaved").hidden = false; return null; }
-  }
-  function write(name, data) {
-    try { localStorage.setItem(name, JSON.stringify(data)); }
-    catch { $("#unsaved").hidden = false; }
-  }
-  const state = Rail.restore(read(key));
-  const options = {};
-  try {
-    const preferences = JSON.parse(read(settingsKey));
-    for (const k of ["motion", "sound"]) {
-      if (typeof preferences?.[k] === "boolean") options[k] = preferences[k];
-    }
-  } catch { /* Keep the system defaults. */ }
+  const state = Rail.restore(storage.read(key));
   let active = false;
   let run;
   let command;
@@ -45,19 +28,19 @@
   let selected = -1;
 
   function save() {
-    const latest = Rail.restore(read(key));
+    const latest = Rail.restore(storage.read(key));
     for (const id of Object.keys(Rail.routes)) {
       if (latest.best[id] !== null) state.best[id] = Math.min(state.best[id] ?? Infinity, latest.best[id]);
     }
-    write(key, state);
+    storage.write(key, state);
   }
   function optionsUI() {
-    $("#audio").textContent = audible() ? "소리 켬" : "소리 끔";
-    $("#motion").textContent = moving() ? "효과 켬" : "효과 끔";
-    $("#audio").setAttribute("aria-pressed", audible());
-    $("#motion").setAttribute("aria-pressed", moving());
-    document.body.classList.toggle("still", !moving());
-    if (draw) draw(run, performance.now(), !moving());
+    $("#audio").textContent = prefs.sound ? "소리 켬" : "소리 끔";
+    $("#motion").textContent = prefs.motion ? "효과 켬" : "효과 끔";
+    $("#audio").setAttribute("aria-pressed", prefs.sound);
+    $("#motion").setAttribute("aria-pressed", prefs.motion);
+    document.body.classList.toggle("still", !prefs.motion);
+    if (draw) draw(run, performance.now(), !prefs.motion);
   }
   function go(stage) {
     state.stage = stage;
@@ -248,13 +231,13 @@
     }
     draw = trackView($("#view"), state.route);
     lastFrame = lastDraw = performance.now();
-    draw(run, lastFrame, !moving());
+    draw(run, lastFrame, !prefs.motion);
     updateDrive();
     if (run.result) return finishDrive();
     if (!paused) request = requestAnimationFrame(frame);
   }
   function syncRail() {
-    if (!audible() || !active || document.hidden || !draw || paused || run.result ||
+    if (!prefs.sound || !active || document.hidden || !draw || paused || run.result ||
         (!run.speed && !["power", "assist"].includes(command))) {
       rail.pause();
       return;
@@ -290,7 +273,7 @@
     lastFrame = now;
     if (before > Rail.tolerance && Rail.margin(run) <= Rail.tolerance) sound.pulse(true);
     if (now - lastDraw >= 32 || run.result) {
-      if (moving()) draw(run, now, false);
+      if (prefs.motion) draw(run, now, false);
       updateDrive();
       lastDraw = now;
     }
@@ -465,17 +448,15 @@
 
   function enableAudio() {
     active = true;
-    sound.activate(audible());
+    sound.activate(prefs.sound);
     syncRail();
   }
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || button.disabled) return;
     if (button.id === "audio" || button.id === "motion") {
-      if (button.id === "audio") options.sound = !audible();
-      else options.motion = !moving();
+      storage.toggle(button.id === "audio" ? "sound" : "motion");
       optionsUI();
-      write(settingsKey, options);
       enableAudio();
       return;
     }
@@ -497,7 +478,7 @@
     enableAudio();
     handleCommand(Object.keys(commands)[Number(event.key) - 1]);
   });
-  motion.addEventListener("change", optionsUI);
+  storage.onMotionChange(optionsUI);
   window.addEventListener("pagehide", () => pause(true));
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause(true);
