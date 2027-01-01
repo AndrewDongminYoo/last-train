@@ -7,7 +7,7 @@ function drawTicket(canvas) {
   const seal = "#ad402f";
   const paper = "#f4e6c1";
   const serif = '"AppleMyungjo", "Batang", serif';
-  const mono = 'Menlo, Consolas, monospace';
+  const mono = "Menlo, Consolas, monospace";
   const sans = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const text = (string, x, y, size, font = sans, color = ink, weight = 600, align = "left") => {
     ctx.font = weight + " " + size + "px " + font;
@@ -46,7 +46,7 @@ function drawTicket(canvas) {
   for (let y = 96; y < 659; y += 9) {
     ctx.beginPath();
     for (let x = 37; x <= 1403; x += 4) {
-      ctx.lineTo(x, y + 20 * Math.sin(x * .026 + y * .03) + 9 * Math.sin(x * .04 - y * .08));
+      ctx.lineTo(x, y + 20 * Math.sin(x * 0.026 + y * 0.03) + 9 * Math.sin(x * 0.04 - y * 0.08));
     }
     ctx.stroke();
   }
@@ -75,7 +75,7 @@ function drawTicket(canvas) {
   text("0013", 1026, 649, 30, mono, ink, 400, "right");
   ctx.save();
   ctx.translate(924, 489);
-  ctx.rotate(-.21);
+  ctx.rotate(-0.21);
   circle(0, 0, 100, seal, 6);
   circle(0, 0, 89, seal, 2);
   text("연무역", 0, -38, 25, serif, seal, 700, "center");

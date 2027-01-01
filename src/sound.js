@@ -63,7 +63,9 @@ function createCabinSound(host, audio = {}, voices = recordedVoices) {
         staticBuffer = context.createBuffer(1, context.sampleRate / 3, context.sampleRate);
         const data = staticBuffer.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      } catch { context = undefined; }
+      } catch {
+        context = undefined;
+      }
     }
     if (enabled === on) return;
     enabled = on;

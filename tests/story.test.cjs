@@ -19,7 +19,14 @@ test("guidance follows the first missing clue even when the radio is solved firs
 });
 
 test("a successful reply changes the hint from sending a signal to choosing the branch", () => {
-  const ready = { ...Shift.fresh(), phase: "desk", frame: true, linked: true, read: true, voice: true };
+  const ready = {
+    ...Shift.fresh(),
+    phase: "desk",
+    frame: true,
+    linked: true,
+    read: true,
+    voice: true,
+  };
   assert.match(Story.objective(ready).answer, /짧게, 길게, 길게, 짧게/);
   const sent = Shift.step({ ...ready, pattern: ".--." }, { type: "send" });
   assert.match(Story.objective(sent).answer, /진로를 확정/);

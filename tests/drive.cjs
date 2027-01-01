@@ -5,13 +5,15 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, "../engineer.html"))).href +
+const url =
+  pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, "../engineer.html"))).href +
   (process.argv[2] ? "#engineer" : "");
-const run = (...args) => execFileSync("agent-browser", args, {
-  encoding: "utf8",
-  env: { ...process.env, AGENT_BROWSER_DEFAULT_TIMEOUT: "64000" },
-  timeout: 74000,
-}).trim();
+const run = (...args) =>
+  execFileSync("agent-browser", args, {
+    encoding: "utf8",
+    env: { ...process.env, AGENT_BROWSER_DEFAULT_TIMEOUT: "64000" },
+    timeout: 74000,
+  }).trim();
 
 function drive(mobile) {
   const session = run("session", "id", "--scope", "worktree", "--prefix", "driver-" + process.pid);
@@ -19,7 +21,8 @@ function drive(mobile) {
   const click = (action) => browser("click", `[data-do="${action}"]`);
   const see = (selector, re) => assert.match(browser("get", "text", selector), re, selector);
   const evaluate = (script) => browser("eval", "-b", Buffer.from(script).toString("base64"));
-  const fits = () => assert.equal(evaluate("document.documentElement.scrollWidth <= innerWidth"), "true");
+  const fits = () =>
+    assert.equal(evaluate("document.documentElement.scrollWidth <= innerWidth"), "true");
   const checkBackdrop = (selector) => {
     const decoded = evaluate(`(async () => {
       const style = getComputedStyle(document.querySelector("${selector}"));
@@ -31,7 +34,7 @@ function drive(mobile) {
     })()`);
     assert.equal(decoded, "true", "Missing background at " + selector);
   };
-  const rotate = (indices) => indices.forEach(i => click("tile-" + i));
+  const rotate = (indices) => indices.forEach((i) => click("tile-" + i));
   const finish = () => {
     browser("wait", "--fn", "!document.querySelector('#result').hidden");
     see("#result", /정차 완료/);
@@ -56,7 +59,10 @@ function drive(mobile) {
   };
 
   try {
-    browser(...(mobile ? ["--init-script", path.join(__dirname, "storage-disabled.js")] : []), "open");
+    browser(
+      ...(mobile ? ["--init-script", path.join(__dirname, "storage-disabled.js")] : []),
+      "open"
+    );
     browser("set", "offline", "on");
     browser("set", "viewport", ...(mobile ? ["390", "844"] : ["1280", "720"]));
     if (mobile) browser("set", "media", "dark", "reduced-motion");
@@ -101,7 +107,12 @@ function drive(mobile) {
     click("power");
     browser("wait", "--fn", "Number(document.querySelector('#velocity').textContent) > 3");
     if (!mobile) {
-      assert.equal(evaluate('document.querySelector("#rail").currentTime > 0 && !document.querySelector("#rail").paused'), "true");
+      assert.equal(
+        evaluate(
+          'document.querySelector("#rail").currentTime > 0 && !document.querySelector("#rail").paused'
+        ),
+        "true"
+      );
       click("routes");
       browser("press", "1");
       see(".line", /산길 개통/);
@@ -125,13 +136,22 @@ function drive(mobile) {
     browser("wait", "200");
     assert.equal(browser("get", "text", "#distance"), distance);
     if (mobile) {
-      for (const [w, h] of [[568, 320], [844, 390], [320, 568], [390, 844]]) {
+      for (const [w, h] of [
+        [568, 320],
+        [844, 390],
+        [320, 568],
+        [390, 844],
+      ]) {
         browser("set", "viewport", String(w), String(h));
-        assert.equal(evaluate(`[...document.querySelectorAll(".notch,.rail-info button,.foot button,.readouts")]
+        assert.equal(
+          evaluate(`[...document.querySelectorAll(".notch,.rail-info button,.foot button,.readouts")]
           .every(el => {
             const r = el.getBoundingClientRect();
             return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
-          })`), "true", w + "x" + h);
+          })`),
+          "true",
+          w + "x" + h
+        );
       }
       click("pause");
       browser("wait", "--fn", "!document.querySelector('#result').hidden");
@@ -156,7 +176,11 @@ function drive(mobile) {
       see(".instrument-head strong", /^0/);
     }
     assert.equal(browser("errors"), "");
-    console.log(mobile ? "River, overrun and assisted stop without storage passed" : "Mountain, manual driving and recovery passed");
+    console.log(
+      mobile
+        ? "River, overrun and assisted stop without storage passed"
+        : "Mountain, manual driving and recovery passed"
+    );
   } finally {
     browser("close");
   }

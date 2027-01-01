@@ -11,12 +11,20 @@ function createGameStorage(onAvailabilityChange) {
     if (notify) onAvailabilityChange(false);
   }
   function read(key) {
-    try { return localStorage.getItem(key); }
-    catch { unavailable(key); return null; }
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      unavailable(key);
+      return null;
+    }
   }
   function write(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); }
-    catch { unavailable(key); return false; }
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      unavailable(key);
+      return false;
+    }
     if (failed.delete(key) && !failed.size) onAvailabilityChange(true);
     return true;
   }
@@ -28,15 +36,21 @@ function createGameStorage(onAvailabilityChange) {
       for (const key of ["motion", "sound"]) {
         if (typeof saved?.[key] === "boolean") settings[key] = saved[key];
       }
-    } catch { /* Ignore malformed settings. */ }
+    } catch {
+      /* Ignore malformed settings. */
+    }
     return settings;
   }
 
   let settings = readSettings();
   let pending = {};
   const prefs = {
-    get motion() { return settings.motion ?? !systemMotion.matches; },
-    get sound() { return settings.sound ?? true; },
+    get motion() {
+      return settings.motion ?? !systemMotion.matches;
+    },
+    get sound() {
+      return settings.sound ?? true;
+    },
   };
   function toggle(key) {
     pending[key] = !prefs[key];
@@ -49,8 +63,14 @@ function createGameStorage(onAvailabilityChange) {
     });
   }
   return {
-    get available() { return !failed.size; },
+    get available() {
+      return !failed.size;
+    },
     canResume: (key) => !failed.has(key),
-    onMotionChange, prefs, read, toggle, write,
+    onMotionChange,
+    prefs,
+    read,
+    toggle,
+    write,
   };
 }

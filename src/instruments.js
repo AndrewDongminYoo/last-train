@@ -30,19 +30,35 @@ function createInstruments({ apply, modal, show, sound, state }) {
        <tr><td>06</td><td>차량 기지</td><td>155.0 MHz</td></tr></tbody></table>
        <div class="pencil">비상망은 감시 화면에서 발신자를 포착한 뒤 연결한다. 역장이 손전등으로 보낸 신호를 그대로 돌려보내야 열차가 선다.</div>`,
     ];
-    return head("기록  01", "운행 일지", "book") +
-      `<div class="book-tabs">${["오늘", "수해 기록", "주파수표"].map((label, i) =>
-        button("page-" + i, label, i === bookPage ? "selected" : "", `aria-pressed="${i === bookPage}"`)).join("")}</div>
+    return (
+      head("기록  01", "운행 일지", "book") +
+      `<div class="book-tabs">${["오늘", "수해 기록", "주파수표"]
+        .map((label, i) =>
+          button(
+            "page-" + i,
+            label,
+            i === bookPage ? "selected" : "",
+            `aria-pressed="${i === bookPage}"`
+          )
+        )
+        .join("")}</div>
       <div class="paper">${pages[bookPage]}</div>
       <footer class="panel-footer">${button("page-" + (bookPage - 1), icon("back") + "이전", "text-btn", bookPage === 0 ? "disabled" : "")}
       <small>0${bookPage + 1} / 03</small>
-      ${bookPage === 2 ? button("radio", "무전기 열기" + icon("arrow"), "primary")
-        : bookPage === 1 ? button("camera", "감시 화면 열기" + icon("arrow"), "primary")
-        : button("page-1", "수해 기록" + icon("arrow"), "primary")}</footer>`;
+      ${
+        bookPage === 2
+          ? button("radio", "무전기 열기" + icon("arrow"), "primary")
+          : bookPage === 1
+            ? button("camera", "감시 화면 열기" + icon("arrow"), "primary")
+            : button("page-1", "수해 기록" + icon("arrow"), "primary")
+      }</footer>`
+    );
   }
 
   function camera() {
-    return head("VHS  /  02", "감시 화면", "tv") + `
+    return (
+      head("VHS  /  02", "감시 화면", "tv") +
+      `
       <div class="monitor-body">
       <div class="cam-buttons">
         ${button("cam-1", "01　본선 승강장", "soft")}
@@ -67,7 +83,8 @@ function createInstruments({ apply, modal, show, sound, state }) {
         ${button("play-tape", icon("play") + "자동 재생", "soft")}
         ${button("radio", "무전기 열기" + icon("arrow"), "soft")}
       </div>
-      </div>`;
+      </div>`
+    );
   }
   let tapeTimer;
   function stopTape() {
@@ -80,10 +97,20 @@ function createInstruments({ apply, modal, show, sound, state }) {
     const found = Shift.isWitnessFrame(state);
     const train = state.camera === 1 && state.minute === 0;
     const stamp = (found ? "85" : "98") + ".08.24　" + minute(state.minute);
-    const scene = found ? "witness" : train ? "departure" : state.camera === 1 ? "platform" : "abandoned";
-    const desc = found ? "노란 우산 아래 역장이 손전등을 흔든다."
-      : train ? "713호가 본선을 빠져나가고 있다."
-      : state.camera === 1 ? "막차가 떠난 뒤 텅 빈 승강장이다." : "빗소리만 들린다. 낡은 승강장에 불이 켜져 있다.";
+    const scene = found
+      ? "witness"
+      : train
+        ? "departure"
+        : state.camera === 1
+          ? "platform"
+          : "abandoned";
+    const desc = found
+      ? "노란 우산 아래 역장이 손전등을 흔든다."
+      : train
+        ? "713호가 본선을 빠져나가고 있다."
+        : state.camera === 1
+          ? "막차가 떠난 뒤 텅 빈 승강장이다."
+          : "빗소리만 들린다. 낡은 승강장에 불이 켜져 있다.";
     for (const n of [1, 2]) {
       const btn = $(`[data-act="cam-${n}"]`);
       btn.classList.toggle("selected", state.camera === n);
@@ -96,9 +123,11 @@ function createInstruments({ apply, modal, show, sound, state }) {
     $("#position").textContent = minute(state.minute);
     $("#seek").value = state.minute;
     $("#seek").setAttribute("aria-valuetext", state.minute + "분");
-    $("#description").innerHTML = desc + (found ? `<strong>불빛 순서　${patternText(Shift.signal)}</strong>` : "");
+    $("#description").innerHTML =
+      desc + (found ? `<strong>불빛 순서　${patternText(Shift.signal)}</strong>` : "");
     modal.querySelector('[data-act="radio"]').hidden = !state.frame;
-    $('[data-act="freeze"]').innerHTML = state.frame && found ? icon("check") + "포착 완료" : icon("pause") + "화면 포착";
+    $('[data-act="freeze"]').innerHTML =
+      state.frame && found ? icon("check") + "포착 완료" : icon("pause") + "화면 포착";
     $('[data-act="earlier"]').disabled = state.minute === 0;
     $('[data-act="later"]').disabled = state.minute === 13;
   }
@@ -117,12 +146,14 @@ function createInstruments({ apply, modal, show, sound, state }) {
   }
 
   function radio() {
-    return head("VHF  /  04", "무전기", "radio") + `<div class="radio-body">
+    return (
+      head("VHF  /  04", "무전기", "radio") +
+      `<div class="radio-body">
       <div class="receiver">
         <div class="receiver-top"><span>연무 통신기　·　수신</span><span class="strength" aria-hidden="true">${"<i></i>".repeat(7)}</span></div>
         <output id="frequency" for="dial"></output>
         <div class="dial-scale"><div class="needle"></div>
-        <div class="dial-labels">${[144,146,148,150,152,154,156].map((n) => `<span>${n}</span>`).join("")}</div>
+        <div class="dial-labels">${[144, 146, 148, 150, 152, 154, 156].map((n) => `<span>${n}</span>`).join("")}</div>
         <input type="range" min="1440" max="1560" step="1" value="${state.dial}" aria-label="무전 주파수" id="dial"></div>
       </div>
       <div class="tuning">
@@ -137,7 +168,8 @@ function createInstruments({ apply, modal, show, sound, state }) {
       <div class="row">${button("directory", icon("book") + "주파수표", "soft")}
       ${button("camera", icon("tv") + "감시 화면", "soft")}
       ${button("console", "선로반 열기" + icon("arrow"), "soft")}
-      </div></div>`;
+      </div></div>`
+    );
   }
   function updateDial() {
     const d = state.dial;
@@ -151,14 +183,22 @@ function createInstruments({ apply, modal, show, sound, state }) {
     $("#frequency").innerHTML = value + "<small> MHz</small>";
     $(".needle").style.left = (d - 1440) / 1.2 + "%";
     $(".knob i").style.rotate = (d - 1500) * 2.5 + "deg";
-    document.querySelectorAll(".strength i").forEach((el, i) => el.classList.toggle("lit", i < bars));
+    document
+      .querySelectorAll(".strength i")
+      .forEach((el, i) => el.classList.toggle("lit", i < bars));
     $('[data-act="down"]').disabled = d === 1440;
     $('[data-act="up"]').disabled = d === 1560;
     modal.querySelector('[data-act="console"]').hidden = !state.voice;
-    $("#reception").innerHTML = family ? "<strong>1985. 07. 24.　16:08</strong> 익숙한 목소리가 내 이름을 부른다."
-      : !state.frame ? "비상망을 연결하려면 감시 화면에서 발신자를 포착해야 한다."
-      : !distance ? "<strong>채널 04 연결됨</strong> 무전을 수신할 수 있다."
-      : "비상망 채널 04 · " + (distance > 8 ? "잡음만 들린다. 주파수표를 확인하자." : "누군가의 목소리가 들린다. 조금 더 맞춰 보자.");
+    $("#reception").innerHTML = family
+      ? "<strong>1985. 07. 24.　16:08</strong> 익숙한 목소리가 내 이름을 부른다."
+      : !state.frame
+        ? "비상망을 연결하려면 감시 화면에서 발신자를 포착해야 한다."
+        : !distance
+          ? "<strong>채널 04 연결됨</strong> 무전을 수신할 수 있다."
+          : "비상망 채널 04 · " +
+            (distance > 8
+              ? "잡음만 들린다. 주파수표를 확인하자."
+              : "누군가의 목소리가 들린다. 조금 더 맞춰 보자.");
   }
   function signalDistance(dial) {
     const primary = Math.abs(dial - Shift.frequency);
@@ -167,8 +207,10 @@ function createInstruments({ apply, modal, show, sound, state }) {
   function turnKnob(event, knob) {
     const box = knob.getBoundingClientRect();
     const pointer = event.pointerId;
-    const angle = (e) => Math.atan2(e.clientX - box.left - box.width / 2,
-      box.top + box.height / 2 - e.clientY) * 180 / Math.PI;
+    const angle = (e) =>
+      (Math.atan2(e.clientX - box.left - box.width / 2, box.top + box.height / 2 - e.clientY) *
+        180) /
+      Math.PI;
     let last = angle(event);
     let position = state.dial;
     knob.setPointerCapture(pointer);
@@ -197,17 +239,22 @@ function createInstruments({ apply, modal, show, sound, state }) {
     if (family || (state.voice && state.dial === Shift.frequency)) {
       const id = family ? "memory" : "rescue";
       const call = calls[id];
-      $("#reception").innerHTML = `<strong>${call.origin}</strong> “${call.text}”<p>${call.note}</p>`;
+      $("#reception").innerHTML =
+        `<strong>${call.origin}</strong> “${call.text}”<p>${call.note}</p>`;
       sound?.say(id);
     } else if (state.dial === 1480) {
-      $("#reception").textContent = "본선 관제 · 713호는 0시 정각에 통과했습니다. 오늘 운행은 모두 끝났습니다.";
+      $("#reception").textContent =
+        "본선 관제 · 713호는 0시 정각에 통과했습니다. 오늘 운행은 모두 끝났습니다.";
     } else if (state.dial === 1505) {
-      $("#reception").textContent = "보선반 · 구 승강장 쪽 선로에 녹이 다 벗겨졌어요. 오늘 열차가 지나갔습니까?";
+      $("#reception").textContent =
+        "보선반 · 구 승강장 쪽 선로에 녹이 다 벗겨졌어요. 오늘 열차가 지나갔습니까?";
     } else if (state.dial === 1550) {
-      $("#reception").textContent = "차량 기지 · 오늘 713호는 입고됐습니다. 지금 운전실에는 아무도 없습니다.";
+      $("#reception").textContent =
+        "차량 기지 · 오늘 713호는 입고됐습니다. 지금 운전실에는 아무도 없습니다.";
     } else {
       sound?.tune(60);
-      $("#reception").textContent = !state.frame ? "송신자를 찾을 수 없다. 먼저 감시 화면에서 발신자를 포착하자."
+      $("#reception").textContent = !state.frame
+        ? "송신자를 찾을 수 없다. 먼저 감시 화면에서 발신자를 포착하자."
         : "응답이 없다. 주파수표에서 채널 04의 주파수를 확인하자.";
     }
   }
@@ -232,15 +279,25 @@ function createInstruments({ apply, modal, show, sound, state }) {
     if (Shift.isWitnessFrame(state)) {
       updateCamera();
       sound?.confirm();
-      $("#description").innerHTML = "1985년 영상 포착 · 무전 채널 04를 수첩에 적었다.<strong>불빛 순서　" + patternText(Shift.signal) + "</strong>";
+      $("#description").innerHTML =
+        "1985년 영상 포착 · 무전 채널 04를 수첩에 적었다.<strong>불빛 순서　" +
+        patternText(Shift.signal) +
+        "</strong>";
     } else {
-      $("#description").textContent = "이 시각에는 발신자가 보이지 않는다. 운행 일지의 수해 기록을 확인하자.";
+      $("#description").textContent =
+        "이 시각에는 발신자가 보이지 않는다. 운행 일지의 수해 기록을 확인하자.";
     }
   }
 
   const actions = {
-    book() { bookPage = state.read ? 1 : 0; show("book"); },
-    directory() { bookPage = 2; show("book"); },
+    book() {
+      bookPage = state.read ? 1 : 0;
+      show("book");
+    },
+    directory() {
+      bookPage = 2;
+      show("book");
+    },
     down: () => tune(state.dial - 1),
     earlier: () => scrub(state.minute - 1),
     freeze,
@@ -250,5 +307,16 @@ function createInstruments({ apply, modal, show, sound, state }) {
     up: () => tune(state.dial + 1),
   };
   const panels = { book, camera, radio };
-  return { actions, page, panels, scrub, stopTape, switchCamera, tune, turnKnob, updateCamera, updateDial };
+  return {
+    actions,
+    page,
+    panels,
+    scrub,
+    stopTape,
+    switchCamera,
+    tune,
+    turnKnob,
+    updateCamera,
+    updateDial,
+  };
 }

@@ -16,27 +16,50 @@ const settingsKey = "yeonmu.preferences.v1";
 function openGame(storage, reduced = false) {
   const handlers = {};
   const elements = {};
-  const motion = { matches: reduced, addEventListener(name, fn) { handlers.motion = fn; } };
+  const motion = {
+    matches: reduced,
+    addEventListener(name, fn) {
+      handlers.motion = fn;
+    },
+  };
   const flags = new Map();
   const document = {
-    addEventListener(name, fn) { handlers[name] = fn; },
-    body: { dataset: {}, classList: { toggle(key, enabled) { flags.set(key, enabled); } } },
+    addEventListener(name, fn) {
+      handlers[name] = fn;
+    },
+    body: {
+      dataset: {},
+      classList: {
+        toggle(key, enabled) {
+          flags.set(key, enabled);
+        },
+      },
+    },
     querySelector(selector) {
-      return elements[selector] ??= {
+      return (elements[selector] ??= {
         addEventListener() {},
         classList: { add() {}, contains: () => false },
         querySelector: () => ({ focus() {} }),
-      };
+      });
     },
   };
   const context = vm.createContext({
-    clearInterval, clearTimeout, document, setTimeout() {}, window: {},
-    localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, val) => storage.set(key, val) },
+    clearInterval,
+    clearTimeout,
+    document,
+    setTimeout() {},
+    window: {},
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, val) => storage.set(key, val),
+    },
     matchMedia: () => motion,
   });
   for (const script of scripts) script.runInContext(context);
   return {
-    click(act) { handlers.click({ target: { closest: () => ({ dataset: { act } }) } }); },
+    click(act) {
+      handlers.click({ target: { closest: () => ({ dataset: { act } }) } });
+    },
     screen: () => elements["#game"].innerHTML,
     reduce() {
       motion.matches = true;
@@ -88,7 +111,9 @@ test("saving resumes after a failed checkpoint and merges discoveries from anoth
   const storage = new Map();
   const game = openGame(storage);
   const write = storage.set.bind(storage);
-  storage.set = () => { throw new Error("Quota exceeded"); };
+  storage.set = () => {
+    throw new Error("Quota exceeded");
+  };
   game.click("start");
   storage.set = write;
   storage.set(saveKey, JSON.stringify({ ...Shift.fresh(), collection: ["home"], phase: "desk" }));
@@ -100,7 +125,9 @@ test("saving resumes after a failed checkpoint and merges discoveries from anoth
 
 test("a failed write keeps the active investigation available from the title", () => {
   const storage = new Map([[saveKey, JSON.stringify({ ...Shift.fresh(), phase: "return" })]]);
-  storage.set = () => { throw new Error("Quota exceeded"); };
+  storage.set = () => {
+    throw new Error("Quota exceeded");
+  };
   const game = openGame(storage);
   game.click("start");
   game.click("next");
@@ -112,7 +139,9 @@ test("a failed write keeps the active investigation available from the title", (
 
 test("a later toggle cannot undo an in-memory option when storage is full", () => {
   const storage = new Map([[settingsKey, JSON.stringify({ motion: true })]]);
-  storage.set = () => { throw new Error("Quota exceeded"); };
+  storage.set = () => {
+    throw new Error("Quota exceeded");
+  };
   const game = openGame(storage);
   game.click("motion");
   game.click("sound");

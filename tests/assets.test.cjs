@@ -12,7 +12,11 @@ test("the driver episode is reachable locally and ships with its panorama and au
   for (const [, file] of page.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (!file.startsWith("data:")) assert.ok(fs.statSync(path.join(root, file)).size, file);
   }
-  for (const file of ["assets/scenes/driver.png", "assets/scenes/valleys.png", "assets/cab/rail.mp3"]) {
+  for (const file of [
+    "assets/scenes/driver.png",
+    "assets/scenes/valleys.png",
+    "assets/cab/rail.mp3",
+  ]) {
     assert.ok(fs.statSync(path.join(root, file)).size > 10000);
   }
 });
@@ -37,7 +41,10 @@ test("launch is local, without imports, network calls or a web server", () => {
 
 test("all illustrated scenes are playable without the original art directory", () => {
   for (const file of ["album", "cabin", "endings", "midnight", "platforms"]) {
-    assert.ok((read("index.html") + read("src/game.css")).includes("assets/scenes/" + file + ".png"), file);
+    assert.ok(
+      (read("index.html") + read("src/game.css")).includes("assets/scenes/" + file + ".png"),
+      file
+    );
     const png = fs.readFileSync(path.join(root, "assets/scenes", file + ".png"));
     assert.equal(png.toString("ascii", 1, 4), "PNG");
     const aspect = png.readUInt32BE(16) / png.readUInt32BE(20);
@@ -56,7 +63,10 @@ test("every sound file referenced by the mixer is part of the offline copy", () 
     },
   });
   assert.deepEqual(
-    fs.readdirSync(path.join(root, "assets/audio")).filter((f) => f.endsWith(".mp3")).sort(),
+    fs
+      .readdirSync(path.join(root, "assets/audio"))
+      .filter((f) => f.endsWith(".mp3"))
+      .sort(),
     clips.sort()
   );
 });

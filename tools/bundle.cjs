@@ -16,9 +16,12 @@ function inline(file) {
 function page(file) {
   const html = read(file);
   const body = html.match(/<body>([\s\S]*?)<\/body>/)[1];
-  const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
+  const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map((match) => match[1]);
   assert.ok(scripts.includes("src/sound.js"));
-  const code = scripts.filter(src => src !== "src/sound.js").map(read).join("\n");
+  const code = scripts
+    .filter((src) => src !== "src/sound.js")
+    .map(read)
+    .join("\n");
   assert.doesNotMatch(code, /<\/script/i);
   return { body, code, title: html.match(/<title>(.*?)<\/title>/)[1] };
 }
@@ -26,9 +29,13 @@ function page(file) {
 function bundle() {
   const main = page("index.html");
   const driver = page("engineer.html");
-  const audio = Object.fromEntries(fs.readdirSync(path.join(root, "assets/audio"))
-    .filter(filename => filename.endsWith(".mp3")).sort()
-    .map(file => [path.basename(file, ".mp3"), inline("assets/audio/" + file)]));
+  const audio = Object.fromEntries(
+    fs
+      .readdirSync(path.join(root, "assets/audio"))
+      .filter((filename) => filename.endsWith(".mp3"))
+      .sort()
+      .map((file) => [path.basename(file, ".mp3"), inline("assets/audio/" + file)])
+  );
   const meta = read("index.html").split('    <link rel="stylesheet"')[0];
   const content = `${meta}
     <style>${read("src/game.css")}</style>
@@ -59,11 +66,17 @@ ${main.code}
   const portable = content
     .replaceAll('href="engineer.html"', 'href="#engineer"')
     .replaceAll('href="index.html"', 'href="#desk"')
-    .replace(/(?:\.\.\/)?(assets\/(?:scenes|cab)\/[\w-]+\.(?:png|mp3))/g, (_, file) => inline(file));
+    .replace(/(?:\.\.\/)?(assets\/(?:scenes|cab)\/[\w-]+\.(?:png|mp3))/g, (_, file) =>
+      inline(file)
+    );
   assert.doesNotMatch(portable, /(?:src|href)="(?!#|data:)|url\("\.\.\//);
   for (const type of ["image/png", "audio/mpeg"]) {
     const count = portable.split(`data:${type};base64,`).length - 1;
-    assert.equal(count, type === "image/png" ? 7 : Object.keys(audio).length + 1, "Check embedded media");
+    assert.equal(
+      count,
+      type === "image/png" ? 7 : Object.keys(audio).length + 1,
+      "Check embedded media"
+    );
   }
   return portable;
 }

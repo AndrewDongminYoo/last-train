@@ -32,7 +32,11 @@
     ...archive.panels,
     ...instruments.panels,
     ...signals.panels,
-    guide, hint: hints, notes, reset: resetPanel, settings,
+    guide,
+    hint: hints,
+    notes,
+    reset: resetPanel,
+    settings,
   };
 
   function apply(type, payload = {}) {
@@ -55,9 +59,16 @@
   }
   function tools() {
     document.body.classList.toggle("still", !prefs.motion);
-    toolbar.innerHTML = tool("sound", prefs.sound ? "sound" : "mute", prefs.sound ? "소리 끄기" : "소리 켜기")
-      + (document.fullscreenEnabled ? tool("fullscreen", document.fullscreenElement ? "shrink" : "expand", document.fullscreenElement ? "전체 화면 종료" : "전체 화면") : "")
-      + tool("settings", "gear", "설정");
+    toolbar.innerHTML =
+      tool("sound", prefs.sound ? "sound" : "mute", prefs.sound ? "소리 끄기" : "소리 켜기") +
+      (document.fullscreenEnabled
+        ? tool(
+            "fullscreen",
+            document.fullscreenElement ? "shrink" : "expand",
+            document.fullscreenElement ? "전체 화면 종료" : "전체 화면"
+          )
+        : "") +
+      tool("settings", "gear", "설정");
   }
 
   function titleScreen() {
@@ -107,41 +118,67 @@
         ${button("hint", icon("bulb") + "힌트", "quiet")}
       </div>
       <div class="objective" aria-live="polite"><span><em>0${next}</em>${title}</span><p>${info}</p></div>
-      <div class="devices">${Object.entries(devices).map(([id, { name, pic, done }]) =>
-        button(id, `<span class="device-label">${icon(pic)}${name}${done ? icon("check", 16) : ""}</span><i></i>`,
-          `device ${id} ${id === device ? "recommended" : ""}`, `aria-label="${name}${done ? " 확인함" : ""}"`)).join("")}
+      <div class="devices">${Object.entries(devices)
+        .map(([id, { name, pic, done }]) =>
+          button(
+            id,
+            `<span class="device-label">${icon(pic)}${name}${done ? icon("check", 16) : ""}</span><i></i>`,
+            `device ${id} ${id === device ? "recommended" : ""}`,
+            `aria-label="${name}${done ? " 확인함" : ""}"`
+          )
+        )
+        .join("")}
       </div>
       ${!storage.available ? '<div class="unsaved">이 창에서만 진행됩니다</div>' : ""}`;
   }
   function render() {
     const mode = atTitle ? "title" : state.phase;
     document.body.dataset.mode = mode;
-    game.innerHTML = atTitle ? titleScreen()
-      : mode === "desk" ? deskScreen()
-        : mode === "ending" ? archive.epilogue(state.ending) : introScreen();
+    game.innerHTML = atTitle
+      ? titleScreen()
+      : mode === "desk"
+        ? deskScreen()
+        : mode === "ending"
+          ? archive.epilogue(state.ending)
+          : introScreen();
     tools();
     sound?.scene(mode);
   }
 
   function notes() {
-    return head("자동 기록", "단서 수첩", "guide") + `<div class="padded">
+    return (
+      head("자동 기록", "단서 수첩", "guide") +
+      `<div class="padded">
       ${progressList(state)}
       ${state.read ? "<p>1985년 8월 24일, 713호가 구 승강장에 마지막으로 정차한 시각은 <b>00:07</b>이다.</p>" : ""}
       ${state.frame ? `<p>녹화 날짜가 1985년으로 바뀌었다. 비상망은 <b>채널 04</b>. 역장의 불빛은 <b>${patternText(Shift.signal)}</b> 순서다.</p>` : ""}
-      ${state.linked ? `<figure>${familyPhoto()}</figure>
-        <p>두 무전은 같은 기관사가 열세 해 간격으로 보냈다. 오늘 막차는 이미 떠났다. 지금 눈앞에 있는 건 그날의 대피 열차다.</p>` : ""}
+      ${
+        state.linked
+          ? `<figure>${familyPhoto()}</figure>
+        <p>두 무전은 같은 기관사가 열세 해 간격으로 보냈다. 오늘 막차는 이미 떠났다. 지금 눈앞에 있는 건 그날의 대피 열차다.</p>`
+          : ""
+      }
       <h3>수신 기록</h3>
-      ${Object.entries(calls).filter(([key]) => key === "memory" ? state.memory : key !== "rescue" || state.voice).map(([key, call]) =>
-        `<div class="log">${button("hear-" + key, icon("play", 16) + call.time + "　" + call.origin, "text-btn")}<p>${call.text}</p></div>`).join("")}</div>`;
+      ${Object.entries(calls)
+        .filter(([key]) => (key === "memory" ? state.memory : key !== "rescue" || state.voice))
+        .map(
+          ([key, call]) =>
+            `<div class="log">${button("hear-" + key, icon("play", 16) + call.time + "　" + call.origin, "text-btn")}<p>${call.text}</p></div>`
+        )
+        .join("")}</div>`
+    );
   }
   function hints() {
     const { answer, hint: clue, title } = Story.objective(state);
-    return head("지금 할 일", "힌트", "bulb") +
+    return (
+      head("지금 할 일", "힌트", "bulb") +
       `<div class="padded"><h3>${title}</h3><p>${clue}</p>
-      ${hint ? `<p class="answer">${answer}</p>` : button("more", "자세한 힌트 보기", "soft")}</div>`;
+      ${hint ? `<p class="answer">${answer}</p>` : button("more", "자세한 힌트 보기", "soft")}</div>`
+    );
   }
   function guide() {
-    return head("연무 신호소", "이용 안내", "book") +
+    return (
+      head("연무 신호소", "이용 안내", "book") +
       `<div class="padded guide">
       <h3>두 번 도착한 막차의 진로를 정하세요.</h3>
       <p>관제실의 무전기, 선로반, 감시 화면, 운행 일지를 눌러 조사하세요. 황색 표시가 다음에 볼 곳을 알려 줍니다.</p>
@@ -149,22 +186,32 @@
       <p>결말은 세 가지입니다. 마지막 선택 직전으로 돌아가서 다른 진로도 시험할 수 있습니다.</p>
       <p>첫 결말을 보면 외전 ‘기관사의 밤’이 열립니다. 1985년의 713호를 직접 운전할 수 있습니다.</p>
       <div class="key-guide"><span><kbd>Tab</kbd> 이동</span><span><kbd>Enter</kbd> 선택</span><span><kbd>←</kbd> <kbd>→</kbd> 조절</span><span><kbd>Esc</kbd> 닫기</span></div>
-      <p class="muted">${storage.available ? "진행 상황은 이 브라우저에 자동 저장됩니다." : "저장소를 사용할 수 없어 현재 창에서만 진행됩니다."}</p></div>`;
+      <p class="muted">${storage.available ? "진행 상황은 이 브라우저에 자동 저장됩니다." : "저장소를 사용할 수 없어 현재 창에서만 진행됩니다."}</p></div>`
+    );
   }
   function settings() {
-    const toggle = (id, label) => button(id, label + `<span>${prefs[id] ? "켬" : "끔"}</span>`,
-      "setting", `role="switch" aria-checked="${prefs[id]}"`);
-    return head("환경 설정", "설정", "gear") +
+    const toggle = (id, label) =>
+      button(
+        id,
+        label + `<span>${prefs[id] ? "켬" : "끔"}</span>`,
+        "setting",
+        `role="switch" aria-checked="${prefs[id]}"`
+      );
+    return (
+      head("환경 설정", "설정", "gear") +
       `<div class="padded">${toggle("sound", "게임 소리")}${toggle("motion", "비와 조명 효과")}
       ${button("guide", "이용 안내" + icon("arrow"), "setting")}
       ${!atTitle ? button("title", "첫 화면으로" + icon("arrow"), "setting") : ""}
       ${state.phase !== "title" ? button("reset", "처음부터 다시 시작" + icon("replay"), "setting") : ""}
-      <p class="muted">${storage.available ? "진행 상황은 자동으로 저장됩니다." : "이 창을 닫으면 진행 상황이 사라집니다."}</p></div>`;
+      <p class="muted">${storage.available ? "진행 상황은 자동으로 저장됩니다." : "이 창을 닫으면 진행 상황이 사라집니다."}</p></div>`
+    );
   }
   function resetPanel() {
-    return head("새 근무", "처음부터 다시 시작", "replay") +
+    return (
+      head("새 근무", "처음부터 다시 시작", "replay") +
       `<div class="padded"><p>현재 근무에서 찾은 단서는 사라집니다. 이미 본 결말은 기록에 남습니다.</p>
-      <div class="row">${button("close", "취소", "soft")}${button("restart", "처음부터 시작", "primary")}</div></div>`;
+      <div class="row">${button("close", "취소", "soft")}${button("restart", "처음부터 시작", "primary")}</div></div>`
+    );
   }
 
   function close() {
@@ -226,8 +273,10 @@
         close();
         atTitle = true;
         return render();
-      case "repeat": return sound?.say(state.phase);
-      case "close": return close();
+      case "repeat":
+        return sound?.say(state.phase);
+      case "close":
+        return close();
       case "sound":
       case "motion":
         storage.toggle(action);
@@ -237,21 +286,30 @@
         else toolbar.querySelector('[data-act="sound"]').focus();
         return;
       case "fullscreen":
-        (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())
-          .catch(() => toast("이 창에서는 전체 화면을 사용할 수 없습니다."));
+        (document.fullscreenElement
+          ? document.exitFullscreen()
+          : document.documentElement.requestFullscreen()
+        ).catch(() => toast("이 창에서는 전체 화면을 사용할 수 없습니다."));
         return;
-      case "hint": hint = 0; return show("hint");
-      case "more": hint = 1; return show("hint");
+      case "hint":
+        hint = 0;
+        return show("hint");
+      case "more":
+        hint = 1;
+        return show("hint");
       case "dispatch":
         if (modal.classList.contains("pull")) return;
         signals.dispatch();
         modal.classList.add("pull");
         sound?.lever();
-        signalTimer = setTimeout(() => {
-          modal.classList.remove("pull");
-          close();
-          render();
-        }, prefs.motion ? 900 : 0);
+        signalTimer = setTimeout(
+          () => {
+            modal.classList.remove("pull");
+            close();
+            render();
+          },
+          prefs.motion ? 900 : 0
+        );
         return;
       default:
         if (Object.hasOwn(panels, action)) show(action);
@@ -270,7 +328,13 @@
     if (btn && !btn.disabled) return handle(btn.dataset.act, btn);
     if (ev.target === modal) {
       const rect = modal.getBoundingClientRect();
-      if (ev.clientX < rect.left || ev.clientX > rect.right || ev.clientY < rect.top || ev.clientY > rect.bottom) close();
+      if (
+        ev.clientX < rect.left ||
+        ev.clientX > rect.right ||
+        ev.clientY < rect.top ||
+        ev.clientY > rect.bottom
+      )
+        close();
     }
   });
   document.addEventListener("input", (ev) => {

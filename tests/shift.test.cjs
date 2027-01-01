@@ -84,7 +84,12 @@ test("the route stays locked until all three pieces of evidence are secured", ()
 test("the two train records must match the calls before the points unlock", () => {
   const desk = investigate();
   assert.equal(desk.linked, false);
-  for (const years of [[1985, 1985], [1998, 1998], [1985, 1998], [1998, null]]) {
+  for (const years of [
+    [1985, 1985],
+    [1998, 1998],
+    [1985, 1998],
+    [1998, null],
+  ]) {
     assert.deepEqual(play(desk, link(...years), ...signal, dispatch("branch")), desk);
   }
   assert.equal(play(start(), link(1998, 1985)).linked, false);
@@ -139,7 +144,18 @@ test("only a reunion unlocks the album and ordered photographs survive rewind an
 
 test("every checkpoint survives a round trip", () => {
   let state = fresh();
-  for (const cmd of ["start", "next", "next", ...photo, ...call, "read", link(1998, 1985), ...signal, dispatch("branch"), "rewind"]) {
+  for (const cmd of [
+    "start",
+    "next",
+    "next",
+    ...photo,
+    ...call,
+    "read",
+    link(1998, 1985),
+    ...signal,
+    dispatch("branch"),
+    "rewind",
+  ]) {
     state = play(state, cmd);
     assert.deepEqual(restore(JSON.stringify(state)), state);
   }
@@ -150,11 +166,20 @@ test("bad saves and out-of-range instrument states cannot bypass the investigati
     assert.deepEqual(restore(raw), fresh());
   }
   for (const patch of [
-    { phase: "unexpected" }, { dial: 1439 }, { minute: 14 }, { camera: 0 },
-    { frame: false, voice: true }, { pattern: "1" }, { pattern: "....." }, { collection: ["<b>"] },
-    { stop: true, pattern: "----" }, { phase: "ending", ending: "home" },
-    { linked: true, read: false }, { linked: false, pattern: "." },
-    { version: 99 }, { read: "true" },
+    { phase: "unexpected" },
+    { dial: 1439 },
+    { minute: 14 },
+    { camera: 0 },
+    { frame: false, voice: true },
+    { pattern: "1" },
+    { pattern: "....." },
+    { collection: ["<b>"] },
+    { stop: true, pattern: "----" },
+    { phase: "ending", ending: "home" },
+    { linked: true, read: false },
+    { linked: false, pattern: "." },
+    { version: 99 },
+    { read: "true" },
   ]) {
     assert.deepEqual(restore(JSON.stringify({ ...solve(), ...patch })), fresh());
   }

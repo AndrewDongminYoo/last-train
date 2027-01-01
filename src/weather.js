@@ -4,8 +4,8 @@
   const canvas = document.getElementById("rain");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const width = canvas.width = 1350;
-  const height = canvas.height = 396;
+  const width = (canvas.width = 1350);
+  const height = (canvas.height = 396);
   const drops = [];
   const streaks = [];
   let frame;
@@ -15,7 +15,8 @@
   function newDrop(y) {
     const x = Math.random() * width;
     return {
-      x, y,
+      x,
+      y,
       start: y,
       size: Math.random() * 1.35 + 0.58,
       speed: 0,
@@ -49,7 +50,7 @@
         d.x = Math.random() * width;
         d.y = -Math.random() * 55;
       }
-      const tail = d.speed * .028;
+      const tail = d.speed * 0.028;
       ctx.moveTo(d.x, d.y);
       ctx.lineTo(d.x - wind * tail, d.y - tail);
     }
@@ -61,7 +62,7 @@
       if (d.hold <= 0) {
         d.speed = Math.min(d.speed + 85 * dt, 43 * d.size);
         d.y += d.speed * dt;
-        if (Math.random() < dt * .57) {
+        if (Math.random() < dt * 0.57) {
           d.hold = Math.random() * 2;
           d.speed = 0;
         }
@@ -72,19 +73,22 @@
       }
       const length = Math.min(95, d.y - d.start);
       ctx.fillStyle = "rgba(173,206,223,.17)";
-      ctx.fillRect(d.x, d.y - length, d.size * .75, length);
+      ctx.fillRect(d.x, d.y - length, d.size * 0.75, length);
       ctx.fillStyle = "rgba(1,12,17,.48)";
       ctx.beginPath();
       ctx.ellipse(d.x, d.y, d.size, d.size * 1.7, 0, 0, 2 * Math.PI);
       ctx.fill();
       ctx.fillStyle = "rgba(227,246,253," + d.shine + ")";
-      ctx.fillRect(d.x - d.size / 2, d.y + d.size * .5, d.size, d.size);
+      ctx.fillRect(d.x - d.size / 2, d.y + d.size * 0.5, d.size, d.size);
     }
   }
 
   function refresh() {
-    const pause = document.hidden || document.body.classList.contains("still") ||
-      document.body.dataset.mode === "ending" || document.querySelector("dialog[open]");
+    const pause =
+      document.hidden ||
+      document.body.classList.contains("still") ||
+      document.body.dataset.mode === "ending" ||
+      document.querySelector("dialog[open]");
     if (pause) {
       cancelAnimationFrame(frame);
       frame = undefined;

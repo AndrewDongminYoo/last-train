@@ -26,7 +26,8 @@ const DeskUI = (() => {
     sound: "M3 9v6h4l5 4V5L7 9ZM16 8q4 4 0 8m3-11q7 7 0 14",
     tv: "M2 4h20v14H2ZM8 21h8M12 18v3",
   };
-  const icon = (name, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+  const icon = (name, size = 20) =>
+    `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
   const button = (action, content, cls = "", attrs = "") =>
     `<button type="button" class="${cls}" data-act="${action}" ${attrs}>${content}</button>`;
   const tool = (action, id, label) =>
@@ -35,21 +36,32 @@ const DeskUI = (() => {
   const head = (label, title, id) => `<header class="panel-head">
     <div class="panel-id">${icon(id, 23)}<h2 id="panel-title">${title}</h2><small>${label}</small></div>
     ${closeButton()}</header>`;
-  const patternText = (code) => Array.from(code).map((c) => c === "." ? "짧게" : "길게").join(" · ");
+  const patternText = (code) =>
+    Array.from(code)
+      .map((c) => (c === "." ? "짧게" : "길게"))
+      .join(" · ");
 
   function familyPhoto() {
-    return button("flip", `<span class="photo family" role="img" aria-label="노란 우산을 함께 쓴 아버지와 나"></span>
+    return (
+      button(
+        "flip",
+        `<span class="photo family" role="img" aria-label="노란 우산을 함께 쓴 아버지와 나"></span>
       <span class="dedication" hidden>은하야, 비 오면 여기로 불러.<br>우산은 아빠가 가져갈게.<br><b>146.8 MHz</b>　아빠가</span>`,
-      "snapshot", 'aria-label="가족사진 뒤집기" aria-pressed="false"') +
-      `<figcaption>1985년 여름, 아버지와. ${icon("replay", 14)}</figcaption>`;
+        "snapshot",
+        'aria-label="가족사진 뒤집기" aria-pressed="false"'
+      ) + `<figcaption>1985년 여름, 아버지와. ${icon("replay", 14)}</figcaption>`
+    );
   }
   function progressList(state) {
     return `<div class="evidence">${[
       ["book", "book", state.read, "수해 당시 운행 기록"],
       ["camera", "tv", state.frame, "구 승강장 녹화 화면"],
       ["radio", "radio", state.voice, "비상망 무전"],
-    ].map(([id, pic, done, label]) => button(id, icon(pic) + label +
-      (done ? icon("check") : icon("arrow")), done ? "done" : "")).join("")}</div>`;
+    ]
+      .map(([id, pic, done, label]) =>
+        button(id, icon(pic) + label + (done ? icon("check") : icon("arrow")), done ? "done" : "")
+      )
+      .join("")}</div>`;
   }
   return { $, button, familyPhoto, head, icon, patternText, progressList, tool };
 })();

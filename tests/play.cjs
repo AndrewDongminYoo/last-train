@@ -5,12 +5,21 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, "../index.html"))).href;
+const url = pathToFileURL(
+  path.resolve(process.argv[2] || path.join(__dirname, "../index.html"))
+).href;
 const run = (...args) =>
   execFileSync("agent-browser", args, { encoding: "utf8", timeout: 22000 }).trim();
 
 function checkPlaythrough(denyStorage) {
-  const session = run("session", "id", "--scope", "worktree", "--prefix", "last-train-" + process.pid);
+  const session = run(
+    "session",
+    "id",
+    "--scope",
+    "worktree",
+    "--prefix",
+    "last-train-" + process.pid
+  );
   const browser = (...args) => run("--session", session, ...args);
   const click = (selector) => browser("click", selector);
   const desk = (key) => click('#game [data-act="' + key + '"]');
@@ -19,7 +28,8 @@ function checkPlaythrough(denyStorage) {
     for (let i = 0; i < times; i++) browser("press", value);
   };
   const see = (selector, expected) => assert.match(browser("get", "text", selector), expected);
-  const evaluate = (expression) => run("--session", session, "eval", "-b", Buffer.from(expression).toString("base64"));
+  const evaluate = (expression) =>
+    run("--session", session, "eval", "-b", Buffer.from(expression).toString("base64"));
   const fits = (selector) => {
     const outside = evaluate(`[...document.querySelectorAll('${selector}')].filter(el => {
       const r = el.getBoundingClientRect();
@@ -35,7 +45,10 @@ function checkPlaythrough(denyStorage) {
     see("#game h2", new RegExp(title));
   };
   try {
-    browser(...(denyStorage ? ["--init-script", path.join(__dirname, "storage-disabled.js")] : []), "open");
+    browser(
+      ...(denyStorage ? ["--init-script", path.join(__dirname, "storage-disabled.js")] : []),
+      "open"
+    );
     browser("set", "offline", "on");
     browser("set", "viewport", ...(denyStorage ? ["390", "844"] : ["1366", "768"]));
     browser("open", url);
@@ -55,10 +68,23 @@ function checkPlaythrough(denyStorage) {
     desk("next");
     see(".intro-stamp", /00:13/);
     desk("next");
-    for (const [w, h] of [[320, 568], [568, 320], [390, 844], [768, 1024], [1024, 672], [1366, 768]]) {
+    for (const [w, h] of [
+      [320, 568],
+      [568, 320],
+      [390, 844],
+      [768, 1024],
+      [1024, 672],
+      [1366, 768],
+    ]) {
       browser("set", "viewport", String(w), String(h));
       fits(".device-label, #toolbar, .desk-actions");
-      assert.equal(evaluate('document.querySelector("#world").getBoundingClientRect().right >= innerWidth - 1'), "true", w + "x" + h);
+      assert.equal(
+        evaluate(
+          'document.querySelector("#world").getBoundingClientRect().right >= innerWidth - 1'
+        ),
+        "true",
+        w + "x" + h
+      );
     }
     if (denyStorage) browser("set", "viewport", "390", "844");
     desk("console");
@@ -175,7 +201,11 @@ function checkPlaythrough(denyStorage) {
     panel("restart");
     see(".intro-stamp", /00:00/);
     assert.equal(browser("errors"), "");
-    console.log(denyStorage ? "Offline mobile play without storage passed" : "Offline desktop play and reload passed");
+    console.log(
+      denyStorage
+        ? "Offline mobile play without storage passed"
+        : "Offline desktop play and reload passed"
+    );
   } finally {
     browser("close");
   }

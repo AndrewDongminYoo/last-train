@@ -30,9 +30,9 @@ Local edits only.
 **Files:** `src/shift.js`, `tests/shift.test.cjs`.
 
 - [x] Run `node --test tests/shift.test.cjs` with cases for blocked actions, out-of-order discovery, four signal inputs, all routes, restart, rewind and invalid saves.
-  Expect a missing engine first.
+      Expect a missing engine first.
 - [x] Implement `fresh()`, `step(state, action)`, `restore(raw)` and `ready(state)`.
-  Use integer dial ticks in tenths of a MHz.
+      Use integer dial ticks in tenths of a MHz.
 - [x] Run the same command and expect all assertions to pass.
 
 ### Task 2: Desk and evidence
@@ -42,16 +42,16 @@ Local edits only.
 - [x] Check that scripts, styles and scenes resolve locally, with missing references failing first.
 - [x] Connect the four instruments, title, intro, guide, journal, replay, three endings and preferences to the tested engine.
 - [x] Verify the first playable loop at desktop and phone sizes in a named browser session.
-  Expect no clipping, no spoilers before discovery, and operable controls even if storage fails.
+      Expect no clipping, no spoilers before discovery, and operable controls even if storage fails.
 
 ### Task 3: Sound and atmosphere
 
 **Files:** `src/sound.js`, `src/weather.js`, `assets/audio/`, `tests/sound.test.cjs`.
 
 - [x] Exercise interrupted playback, muting, restoration and failure on a stub media element.
-  Expect failure before implementation.
+      Expect failure before implementation.
 - [x] Attach speech, weather, responsive instrument sounds and an ending score.
-  Respect motion and audio preferences.
+      Respect motion and audio preferences.
 - [x] Run `node --test tests/*.test.cjs` and verify decode and transitions using local files.
 
 ### Task 4: Release check

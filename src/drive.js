@@ -54,8 +54,9 @@ function mountDrive({ $, btn, prefs, save, scene, sound, state }) {
       </div>
       <div class="pedals">
         <div id="instruction" role="status"></div>
-        <div class="switches">${Object.entries(commands).map(([value, label], i) =>
-          btn(value, `<kbd>${i + 1}</kbd>${label}`, "notch")).join("")}</div>
+        <div class="switches">${Object.entries(commands)
+          .map(([value, label], i) => btn(value, `<kbd>${i + 1}</kbd>${label}`, "notch"))
+          .join("")}</div>
         <div class="foot">${btn("routes", "선로로", "text-btn")}${btn("retry", "다시 운전", "text-btn")}</div>
       </div>
       <section id="result" class="instrument" hidden tabindex="-1"></section>
@@ -78,13 +79,18 @@ function mountDrive({ $, btn, prefs, save, scene, sound, state }) {
     if (!paused) request = requestAnimationFrame(frame);
   }
   function syncRail() {
-    if (!prefs.sound || document.hidden || paused || run.result ||
-        (!run.speed && !["power", "assist"].includes(command))) {
+    if (
+      !prefs.sound ||
+      document.hidden ||
+      paused ||
+      run.result ||
+      (!run.speed && !["power", "assist"].includes(command))
+    ) {
       rail.pause();
       return;
     }
-    rail.volume = .08 + run.speed * .03;
-    rail.playbackRate = .65 + run.speed * .037;
+    rail.volume = 0.08 + run.speed * 0.03;
+    rail.playbackRate = 0.65 + run.speed * 0.037;
     if (rail.paused) rail.play().catch(() => {});
   }
   function instruction(margin, braking) {
@@ -93,11 +99,15 @@ function mountDrive({ $, btn, prefs, save, scene, sound, state }) {
     if (!run.speed) return "가속으로 출발하세요. 제동까지 0 m가 되면 제동을 누르세요.";
     if (margin < -Rail.tolerance) return "정차 범위를 지났습니다. 다시 운전할 수 있습니다.";
     if (command === "brake") {
-      return braking ? "제동 중 · 열차가 멈출 때까지 기다리세요." : "제동이 이릅니다. 다시 가속할 수 있습니다.";
+      return braking
+        ? "제동 중 · 열차가 멈출 때까지 기다리세요."
+        : "제동이 이릅니다. 다시 가속할 수 있습니다.";
     }
     if (braking) return "지금 제동을 누르세요!";
     if (margin <= 45) return "곧 제동 구간입니다. 0 m에 맞춰 제동하세요.";
-    return command === "coast" ? "타행 중 · 동력 없이 달립니다." : "가속 중 · 제동까지 남은 거리를 확인하세요.";
+    return command === "coast"
+      ? "타행 중 · 동력 없이 달립니다."
+      : "가속 중 · 제동까지 남은 거리를 확인하세요.";
   }
   function updateDrive() {
     const margin = Rail.margin(run);
@@ -105,9 +115,12 @@ function mountDrive({ $, btn, prefs, save, scene, sound, state }) {
     $("#velocity").textContent = (run.speed * 3.6).toFixed(1);
     $("#distance").textContent = (run.target - run.at).toFixed(1);
     $("#margin").textContent = Math.max(0, margin).toFixed(1);
-    $(".progress i").style.width = Math.min(100, run.at / run.target * 100) + "%";
+    $(".progress i").style.width = Math.min(100, (run.at / run.target) * 100) + "%";
     const braking = margin <= Rail.tolerance;
-    $(".readouts").classList.toggle("urgent", braking && command !== "brake" && command !== "assist");
+    $(".readouts").classList.toggle(
+      "urgent",
+      braking && command !== "brake" && command !== "assist"
+    );
     const tip = instruction(margin, braking);
     if ($("#instruction").textContent !== tip) $("#instruction").textContent = tip;
     syncRail();
@@ -200,7 +213,12 @@ function mountDrive({ $, btn, prefs, save, scene, sound, state }) {
   document.addEventListener("keydown", onKeyDown);
   beginDrive();
   return {
-    dispose, handle, pause, syncRail,
-    redraw() { draw(run, performance.now(), !prefs.motion); },
+    dispose,
+    handle,
+    pause,
+    syncRail,
+    redraw() {
+      draw(run, performance.now(), !prefs.motion);
+    },
   };
 }

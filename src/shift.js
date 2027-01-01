@@ -44,9 +44,20 @@ const Shift = (() => {
   function step(s, action) {
     const { type } = action;
     if (type === "restart" || (s.phase === "title" && type === "start")) {
-      return { ...fresh(), album: s.album, phase: "midnight", collection: s.collection, memory: s.memory };
+      return {
+        ...fresh(),
+        album: s.album,
+        phase: "midnight",
+        collection: s.collection,
+        memory: s.memory,
+      };
     }
-    if (type === "file" && s.collection.includes("home") && s.album < 4 && action.index === s.album) {
+    if (
+      type === "file" &&
+      s.collection.includes("home") &&
+      s.album < 4 &&
+      action.index === s.album
+    ) {
       return { ...s, album: s.album + 1 };
     }
     if (type === "next" && (s.phase === "midnight" || s.phase === "return")) {
@@ -113,15 +124,22 @@ const Shift = (() => {
     if (s?.version === 1 && s.memory === undefined) s.memory = false;
     if (s?.version === 1 && s.album === undefined) s.album = 0;
     if (
-      !s || s.version !== 1 ||
+      !s ||
+      s.version !== 1 ||
       !phases.includes(s.phase) ||
       !inRange(s.camera, 1, 2) ||
       !inRange(s.dial, 1440, 1560) ||
       !inRange(s.minute, 0, 13) ||
-      typeof s.pattern !== "string" || s.pattern.length > signal.length || /[^.-]/.test(s.pattern) ||
-      ![s.read, s.frame, s.voice, s.stop, s.linked, s.memory].every((v) => typeof v === "boolean") ||
-      !Array.isArray(s.collection) || !s.collection.every((id) => endings.includes(id)) ||
-      !inRange(s.album, 0, 4) || (s.album > 0 && !s.collection.includes("home")) ||
+      typeof s.pattern !== "string" ||
+      s.pattern.length > signal.length ||
+      /[^.-]/.test(s.pattern) ||
+      ![s.read, s.frame, s.voice, s.stop, s.linked, s.memory].every(
+        (v) => typeof v === "boolean"
+      ) ||
+      !Array.isArray(s.collection) ||
+      !s.collection.every((id) => endings.includes(id)) ||
+      !inRange(s.album, 0, 4) ||
+      (s.album > 0 && !s.collection.includes("home")) ||
       new Set(s.collection).size !== s.collection.length ||
       (s.voice && !s.frame) ||
       (s.stop && s.pattern !== signal) ||
@@ -129,14 +147,26 @@ const Shift = (() => {
       (s.pattern && !s.linked) ||
       (!["desk", "ending"].includes(s.phase) && (s.read || s.frame)) ||
       (s.phase === "ending"
-        ? !s.linked || !s.collection.includes(s.ending) ||
+        ? !s.linked ||
+          !s.collection.includes(s.ending) ||
           (s.ending !== "loop" && s.stop !== (s.ending === "home"))
         : s.ending !== null)
-    ) return fresh();
+    )
+      return fresh();
     return Object.fromEntries(Object.keys(fresh()).map((key) => [key, s[key]]));
   }
 
-  return { familyFrequency, frequency, fresh, isWitnessFrame, ready, restore, rotateDial, signal, step };
+  return {
+    familyFrequency,
+    frequency,
+    fresh,
+    isWitnessFrame,
+    ready,
+    restore,
+    rotateDial,
+    signal,
+    step,
+  };
 })();
 
 if (typeof module !== "undefined") module.exports = Shift;

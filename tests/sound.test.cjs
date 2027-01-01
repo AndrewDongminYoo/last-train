@@ -17,7 +17,9 @@ function mock(fail = false, recorded = voices) {
       this.paused = false;
       return Promise.resolve();
     }
-    pause() { this.paused = true; }
+    pause() {
+      this.paused = true;
+    }
   }
   return { audio: createCabinSound({ Audio: Clip }, {}, recorded), sounds };
 }

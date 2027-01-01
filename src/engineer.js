@@ -5,13 +5,27 @@
   const scene = $("#episode");
   const sound = window.CabinSound;
   const key = "yeonmu.engineer.v1";
-  const storage = createGameStorage((available) => { $("#unsaved").hidden = available; });
+  const storage = createGameStorage((available) => {
+    $("#unsaved").hidden = available;
+  });
   const prefs = storage.prefs;
   const btn = (act, text, cls = "soft", props = "") =>
     `<button type="button" data-do="${act}" class="${cls}" ${props}>${text}</button>`;
-  const records = () => Object.entries(Rail.routes).map(([id, info]) =>
-    `<span>${info.label}　${state.best[id] === null ? "미운행" : state.best[id].toFixed(2) + " m"}</span>`).join("");
-  const times = { arrival: "07", boarding: "07", drive: "11", letter: "13", radio: "13", relay: "09" };
+  const records = () =>
+    Object.entries(Rail.routes)
+      .map(
+        ([id, info]) =>
+          `<span>${info.label}　${state.best[id] === null ? "미운행" : state.best[id].toFixed(2) + " m"}</span>`
+      )
+      .join("");
+  const times = {
+    arrival: "07",
+    boarding: "07",
+    drive: "11",
+    letter: "13",
+    radio: "13",
+    relay: "09",
+  };
   const state = Rail.restore(storage.read(key));
   let drive;
   let boardingNote = "";
@@ -20,7 +34,8 @@
   function save() {
     const latest = Rail.restore(storage.read(key));
     for (const id of Object.keys(Rail.routes)) {
-      if (latest.best[id] !== null) state.best[id] = Math.min(state.best[id] ?? Infinity, latest.best[id]);
+      if (latest.best[id] !== null)
+        state.best[id] = Math.min(state.best[id] ?? Infinity, latest.best[id]);
     }
     storage.write(key, state);
   }
@@ -52,7 +67,7 @@
       drive = mountDrive({ $, btn, prefs, save, scene, sound, state });
       return;
     }
-    scene.innerHTML = ({ arrival, boarding, letter, radio, relay })[stage]();
+    scene.innerHTML = { arrival, boarding, letter, radio, relay }[stage]();
     if (stage === "radio") align();
   }
   function arrival() {
@@ -83,13 +98,32 @@
       <strong>${total} <small>/ 32명</small></strong></div>
       <p>일행을 고르고 빈자리가 충분한 객차를 누르세요. 같은 일행은 함께 탑니다.</p>
       <div class="manifest">
-        <div class="stubs">${Rail.groups.map((g, i) => btn("group-" + i,
-          `<b>${g.label}</b> <span>${g.size}명</span><em>${seats[i] < 0 ? "대기" : (seats[i] + 1) + "호차"}</em>`,
-          "stub" + (seats[i] < 0 ? "" : " checked"), `aria-pressed="${selected === i}"`)).join("")}</div>
-        <div class="cars">${Rail.capacity.map((n, c) => btn("car-" + c,
-          `<span class="car-label">${c + 1}호차 <small>${loads[c]} / ${n}명</small></span>
+        <div class="stubs">${Rail.groups
+          .map((g, i) =>
+            btn(
+              "group-" + i,
+              `<b>${g.label}</b> <span>${g.size}명</span><em>${seats[i] < 0 ? "대기" : seats[i] + 1 + "호차"}</em>`,
+              "stub" + (seats[i] < 0 ? "" : " checked"),
+              `aria-pressed="${selected === i}"`
+            )
+          )
+          .join("")}</div>
+        <div class="cars">${Rail.capacity
+          .map((n, c) =>
+            btn(
+              "car-" + c,
+              `<span class="car-label">${c + 1}호차 <small>${loads[c]} / ${n}명</small></span>
           <span class="windows" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < loads[c] ? "filled" : ""}"></i>`).join("")}</span>
-          <span class="inside">${Rail.groups.filter((_, i) => seats[i] === c).map(g => g.label).join(" · ") || "빈 객차"}</span>`, "car")).join("")}
+          <span class="inside">${
+            Rail.groups
+              .filter((_, i) => seats[i] === c)
+              .map((g) => g.label)
+              .join(" · ") || "빈 객차"
+          }</span>`,
+              "car"
+            )
+          )
+          .join("")}
         </div>
       </div>
       <div class="line" role="status">${boardingNote || "“약국 앞 세 사람까지 꼭 챙겨 주시오.”"}</div>
@@ -120,7 +154,8 @@
     }
     scene.innerHTML = boarding();
     const nextGroup = state.seats.indexOf(-1);
-    const focus = selected >= 0 ? "group-" + selected : nextGroup >= 0 ? "group-" + nextGroup : "relay";
+    const focus =
+      selected >= 0 ? "group-" + selected : nextGroup >= 0 ? "group-" + nextGroup : "relay";
     $(`[data-do="${focus}"]`).focus({ preventScroll: true });
   }
 
@@ -140,8 +175,9 @@
         <path d="${d}" stroke="currentColor" stroke-width="10"/>
         <path d="${d}" stroke="#111b21" stroke-width="4"/></g></svg>`;
       const cls = "tile" + (connected ? " live-rail" : "");
-      if (fixed) return `<div class="${cls}" style="${css}">${block}<span>${i === -1 ? "연무" : "터널"}</span></div>`;
-      const label = `${y + 1}행 ${x}열, ${ports.map(p => directions[p]).join(" · ")} 연결${connected ? ", 통전" : ""}`;
+      if (fixed)
+        return `<div class="${cls}" style="${css}">${block}<span>${i === -1 ? "연무" : "터널"}</span></div>`;
+      const label = `${y + 1}행 ${x}열, ${ports.map((p) => directions[p]).join(" · ")} 연결${connected ? ", 통전" : ""}`;
       return btn("tile-" + i, block, cls, `style="${css}" aria-label="${label}"`);
     };
     return `<section class="instrument relay">
@@ -153,8 +189,13 @@
         <span class="blocked">× 침수</span>
         <span class="detour top">산길<br>364 m</span><span class="detour bottom">강변<br>438 m</span>
       </div>
-      <div class="line" role="status">${route ? (route === "mountain" ? "산길 개통 · 오르막이라 금방 속도가 줄어듭니다." : "강변 개통 · 젖은 철교에서는 제동 거리가 깁니다.") :
-        "불이 들어온 곳까지 선로가 이어졌습니다. 양 끝의 굽은 조각부터 맞춰 보세요."}</div>
+      <div class="line" role="status">${
+        route
+          ? route === "mountain"
+            ? "산길 개통 · 오르막이라 금방 속도가 줄어듭니다."
+            : "강변 개통 · 젖은 철교에서는 제동 거리가 깁니다."
+          : "불이 들어온 곳까지 선로가 이어졌습니다. 양 끝의 굽은 조각부터 맞춰 보세요."
+      }</div>
       <div class="row">${btn("board", "명부", "text-btn")}${btn("hint", "힌트", "soft")}
       ${btn("drive", route ? Rail.routes[route].label + " 출발　→" : "출발 대기", "primary", route ? "" : "disabled")}</div>
     </section>`;
@@ -189,7 +230,7 @@
     }
     const wave = Rail.carrier(state.route, count, phase);
     for (const id of ["incoming", "outgoing"]) {
-      const points = wave[id].map((amplitude, i) => (2 * i) + "," + (80 - amplitude * 58).toFixed(1));
+      const points = wave[id].map((amplitude, i) => 2 * i + "," + (80 - amplitude * 58).toFixed(1));
       $("#" + id).setAttribute("points", points.join(" "));
     }
     $("#count-value").textContent = count;
@@ -205,10 +246,16 @@
       <p class="kicker">1985. 08. 24. <i></i> 00:13　송신</p>
       <h1>서른세 번째 사람</h1>
       <blockquote>“관제실, 지금 당장 선로를 바꿔 주세요! 구 승강장에 아직 사람이 있어요.”</blockquote>
-      <p>${mountain ? "산을 돌아오는 내내 마지막 줄이 마음에 걸렸다. 승차 인원은 서른둘. 그런데 역장이 적어 준 종이 뒷면에 한 줄이 더 있었다." :
-        "철교 위에서 집배원이 내게 종이 한 장을 건넸다. 역장이 딸에게 보내려다 우표 살 돈이 없어 도로 가져갔던 엽서였다."}</p>
-      <p class="postscript">${mountain ? "‘아이한테 오늘만은 꼭 마중 나간다고 했는데.’" :
-        "‘은하야, 아빠가 늦으면 노란 우산부터 찾아. 멀리서도 금방 알아볼 수 있을 거야.’"}</p>
+      <p>${
+        mountain
+          ? "산을 돌아오는 내내 마지막 줄이 마음에 걸렸다. 승차 인원은 서른둘. 그런데 역장이 적어 준 종이 뒷면에 한 줄이 더 있었다."
+          : "철교 위에서 집배원이 내게 종이 한 장을 건넸다. 역장이 딸에게 보내려다 우표 살 돈이 없어 도로 가져갔던 엽서였다."
+      }</p>
+      <p class="postscript">${
+        mountain
+          ? "‘아이한테 오늘만은 꼭 마중 나간다고 했는데.’"
+          : "‘은하야, 아빠가 늦으면 노란 우산부터 찾아. 멀리서도 금방 알아볼 수 있을 거야.’"
+      }</p>
       <p>잡음 사이로 젊은 여자의 목소리가 들렸다. “여기 연무 신호소, 당직자 서은하입니다.”</p>
       <div class="records"><small>최소 정차 오차</small>${records()}</div>
       <div class="row">${btn("listen", "다시 듣기", "soft")}${btn("routes", "다른 길로", "soft")}
@@ -228,12 +275,15 @@
         state.route = null;
         return go("boarding");
       case "group":
-      case "car": return place(type, i);
-      case "remove": return place("car", -1);
+      case "car":
+        return place(type, i);
+      case "remove":
+        return place("car", -1);
       case "hint":
-        $(".line").textContent = state.stage === "boarding"
-          ? "1호차에 6명씩 두 일행을 태우고, 나머지는 7명과 3명, 5명과 5명으로 묶으세요."
-          : "산길은 왼쪽에서 위로 꺾고 맨 윗줄을 ‘╭ ─ ─ ╮’ 모양으로 맞춘 뒤 오른쪽으로 나가세요. 강변은 반대입니다.";
+        $(".line").textContent =
+          state.stage === "boarding"
+            ? "1호차에 6명씩 두 일행을 태우고, 나머지는 7명과 3명, 5명과 5명으로 묶으세요."
+            : "산길은 왼쪽에서 위로 꺾고 맨 윗줄을 ‘╭ ─ ─ ╮’ 모양으로 맞춘 뒤 오른쪽으로 나가세요. 강변은 반대입니다.";
         return;
       case "routes":
       case "relay":
@@ -267,7 +317,8 @@
         go("letter");
         sound.say("return");
         return;
-      case "listen": return sound.say("return");
+      case "listen":
+        return sound.say("return");
       case "again":
         Object.assign(state, Rail.fresh(), { best: state.best });
         go("arrival");
