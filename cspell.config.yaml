@@ -1,0 +1,16 @@
+version: "0.2"
+$schema: https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json
+import:
+  - https://raw.githubusercontent.com/AndrewDongminYoo/quality-configs/2b762df4e8fa21602d96bdd84c122062e1c64a00/configs/cspell.config.yaml
+useGitignore: true
+gitignoreRoot: .
+dictionaryDefinitions:
+  - name: custom-dictionary
+    path: ./.cspell/custom-dictionary.txt
+    addWords: true
+dictionaries:
+  - custom-dictionary
+  - filetypes
+  - fonts
+  - node
+  - softwareTerms
