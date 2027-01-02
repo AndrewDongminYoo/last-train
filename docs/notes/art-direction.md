@@ -80,8 +80,16 @@ BOTTOM RIGHT: Years later, a very warm radiant sunlit Korean home kitchen in lat
 The room loop, passing train and original piano score were made with Sound.
 The rain loop overlaps the beginning and end for two seconds.
 The pass combines an approach with its reversed tail and the score fades over its last six seconds.
-The radio lines have no recordings in this repository and appear as text with a burst of static.
+The Korean radio lines are synthetic voices made locally with Qwen3-TTS VoiceDesign, an Apache-2.0 model.
+The two driver lines come from one generation so that the voice matches, and so do the two stationmaster lines.
+They use band-limiting, a short reflection and low-level radio noise.
 To add a recording, save it as `assets/audio/<id>.mp3` and add the id to `recordedVoices` in `src/sound.js`.
+
+```plaintext
+Driver: A Korean woman in her mid thirties, a professional train driver speaking over a radio. Low, steady alto voice, clear diction, restrained tension that turns into urgency. Natural, not theatrical.
+Stationmaster: A Korean man in his mid forties, a soft-spoken mid-range voice, sincere and affectionate, calm in danger, conversational pace.
+```
+
 Short mechanical clicks, static and reply key pulses use Web Audio.
 The driver episode plays `assets/cab/rail.mp3` at a rate and volume set by the simulated speed.
 The static game requires none of the production tools.

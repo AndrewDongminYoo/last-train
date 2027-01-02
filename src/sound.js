@@ -1,7 +1,7 @@
 "use strict";
 
-// Radio lines are text only. To add a recording, save assets/audio/<id>.mp3 and list its id here.
-const recordedVoices = [];
+// Each id has a recording at assets/audio/<id>.mp3. A line without one plays a burst of static.
+const recordedVoices = ["memory", "midnight", "rescue", "return"];
 
 function createCabinSound(host, audio = {}, voices = recordedVoices) {
   const tracks = {};
